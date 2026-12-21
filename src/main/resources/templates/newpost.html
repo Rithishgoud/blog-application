@@ -1,0 +1,180 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create New Post</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin: 15px 0 7px;
+            font-weight: bold;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 15px;
+        }
+
+        textarea {
+            resize: vertical;
+        }
+
+        .checkbox {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .checkbox input {
+            width: auto;
+        }
+
+        .checkbox label {
+            margin: 0;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 25px;
+            font-size: 15px;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-left: 12px;
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        .error {
+            color: #dc2626;
+            font-size: 13px;
+        }
+
+        .tag-select {
+            min-height: 110px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Create New Blog Post</h1>
+
+    <form th:action="@{/create}"
+          th:object="${post}"
+          method="post">
+
+        <!-- POST TITLE -->
+        <label for="title">Title</label>
+        <input type="text"
+               id="title"
+               th:field="*{title}"
+               placeholder="Enter post title"
+               required>
+
+        <!-- POST EXCERPT -->
+        <label for="excerpt">Excerpt</label>
+        <textarea id="excerpt"
+                  th:field="*{excerpt}"
+                  rows="3"
+                  placeholder="Write a short description"
+                  required></textarea>
+
+        <!-- POST CONTENT -->
+        <label for="content">Content</label>
+        <textarea id="content"
+                  th:field="*{content}"
+                  rows="10"
+                  placeholder="Write your blog content here..."
+                  required></textarea>
+
+        <!-- PUBLISH DATE -->
+        <label for="publishedAt">Published Date and Time</label>
+        <input type="datetime-local"
+               id="publishedAt"
+               th:field="*{publishedAt}">
+
+        <!-- TAG SELECTION -->
+        <label for="tagIds">Select Tags</label>
+        <select id="tagIds"
+                name="tagIds"
+                multiple
+                class="tag-select">
+
+            <option th:each="tag : ${tags}"
+                    th:value="${tag.id}"
+                    th:text="${tag.name}">
+            </option>
+
+        </select>
+
+        <small>Hold Ctrl (Windows/Linux) or Command (Mac) to select multiple tags.</small>
+
+        <!-- PUBLISH STATUS -->
+        <div class="checkbox">
+            <input type="checkbox"
+                   id="published"
+                   name="published"
+                   value="true">
+
+            <label for="published">Publish this post</label>
+        </div>
+
+        <!-- BUTTONS -->
+        <button type="submit">Create Post</button>
+
+        <a th:href="@{/posts}" class="back-link">
+            Cancel
+        </a>
+
+    </form>
+
+</div>
+
+</body>
+</html>

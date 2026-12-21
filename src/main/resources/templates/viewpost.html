@@ -1,0 +1,155 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${post.title}">View Blog Post</title>
+</head>
+
+<body>
+
+<nav>
+    <a th:href="@{/posts}">Back to Posts</a>
+</nav>
+
+<hr>
+
+<!-- Blog post details -->
+<article>
+
+    <h1 th:text="${post.title}">Post Title</h1>
+
+    <p>
+        <strong>Author:</strong>
+        <span th:text="${post.author.name}">Author Name</span>
+    </p>
+
+    <p>
+        <strong>Published on:</strong>
+        <span th:text="${post.publishedAt}">Publication Date</span>
+    </p>
+
+    <p th:text="${post.excerpt}">
+        Post excerpt
+    </p>
+
+    <hr>
+
+    <div>
+        <p th:text="${post.content}">
+            Blog post content
+        </p>
+    </div>
+
+    <hr>
+
+    <!-- Display tags -->
+    <div th:if="${post.tags != null and !post.tags.isEmpty()}">
+
+        <strong>Tags:</strong>
+
+        <span th:each="tag, status : ${post.tags}">
+                <span th:text="${tag.name}">Tag</span>
+                <span th:if="${!status.last}">, </span>
+            </span>
+
+    </div>
+
+</article>
+
+<hr>
+
+<!-- Comments section -->
+<section>
+
+    <h2>Comments</h2>
+
+    <div th:if="${comments != null and !comments.isEmpty()}">
+
+        <div th:each="comment : ${comments}">
+
+            <h3 th:text="${comment.name}">Commenter Name</h3>
+
+            <p th:text="${comment.comment}">
+                Comment content
+            </p>
+
+            <small>
+                    <span th:text="${comment.createdAt}">
+                        Comment Date
+                    </span>
+            </small>
+
+            <hr>
+
+        </div>
+
+    </div>
+
+    <p th:if="${comments == null or comments.isEmpty()}">
+        No comments yet. Be the first to comment!
+    </p>
+
+</section>
+
+<hr>
+
+<!-- Add a comment -->
+<section>
+
+    <h2>Leave a Comment</h2>
+
+    <form th:action="@{/comments/create/{postId}(postId=${post.id})}"
+          th:object="${comment}"
+          method="post">
+
+        <div>
+            <label for="name">Your Name:</label>
+
+            <input type="text"
+                   id="name"
+                   th:field="*{name}"
+                   placeholder="Enter your name"
+                   required>
+        </div>
+
+        <br>
+
+        <div>
+            <label for="email">Your Email:</label>
+
+            <input type="email"
+                   id="email"
+                   th:field="*{email}"
+                   placeholder="Enter your email"
+                   required>
+        </div>
+
+        <br>
+
+        <div>
+            <label for="comment">Your Comment:</label>
+
+            <textarea id="comment"
+                      th:field="*{comment}"
+                      rows="5"
+                      placeholder="Write your comment..."
+                      required></textarea>
+        </div>
+
+        <br>
+
+        <button type="submit">Submit Comment</button>
+
+    </form>
+
+</section>
+
+<hr>
+
+<a th:href="@{/posts}">Back to All Posts</a>
+
+</body>
+</html>

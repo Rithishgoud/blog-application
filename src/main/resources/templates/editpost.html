@@ -1,0 +1,140 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Blog Post</title>
+</head>
+
+<body>
+
+<h1>Edit Blog Post</h1>
+
+<nav>
+    <a th:href="@{/posts}">Back to Posts</a>
+</nav>
+
+<hr>
+
+<form th:action="@{/edit/{id}(id=${post.id})}"
+      th:object="${post}"
+      method="post">
+
+    <!-- Post title -->
+    <div>
+        <label for="title">Title:</label>
+
+        <input type="text"
+               id="title"
+               th:field="*{title}"
+               required>
+    </div>
+
+    <br>
+
+    <!-- Post excerpt -->
+    <div>
+        <label for="excerpt">Excerpt:</label>
+
+        <textarea id="excerpt"
+                  th:field="*{excerpt}"
+                  rows="3"
+                  required></textarea>
+    </div>
+
+    <br>
+
+    <!-- Post content -->
+    <div>
+        <label for="content">Content:</label>
+
+        <textarea id="content"
+                  th:field="*{content}"
+                  rows="12"
+                  required></textarea>
+    </div>
+
+    <br>
+
+    <!-- Publication date -->
+    <div>
+        <label for="publishedAt">Publication Date:</label>
+
+        <input type="datetime-local"
+               id="publishedAt"
+               name="publishedAt"
+               th:value="${post.publishedAt != null
+                       ? #temporals.format(post.publishedAt, 'yyyy-MM-dd''T''HH:mm')
+                       : ''}">
+    </div>
+
+    <br>
+
+    <!-- Tag selection -->
+    <div>
+        <label for="tagIds">Select Tags:</label>
+
+        <select id="tagIds"
+                name="tagIds"
+                multiple>
+
+            <option th:each="tag : ${tags}"
+                    th:value="${tag.id}"
+                    th:text="${tag.name}"
+                    th:selected="${post.tags.contains(tag)}">
+                Tag Name
+            </option>
+
+        </select>
+
+        <p>
+            Hold Ctrl (Windows/Linux) or Command (Mac)
+            to select multiple tags.
+        </p>
+    </div>
+
+    <br>
+
+    <!-- Publication status -->
+    <div>
+        <label>
+            <input type="checkbox"
+                   name="published"
+                   value="true"
+                   th:checked="${post.published}">
+            Publish this post
+        </label>
+    </div>
+
+    <br>
+
+    <!-- Author selection: ADMIN only -->
+    <div th:if="${currentUser.role.name() == 'ADMIN'}">
+
+        <label for="authorId">Select Author:</label>
+
+        <select id="authorId" name="authorId" required>
+
+            <option th:each="user : ${users}"
+                    th:value="${user.id}"
+                    th:text="${user.name}"
+                    th:selected="${post.author.id == user.id}">
+                Author Name
+            </option>
+
+        </select>
+
+    </div>
+
+    <br>
+
+    <button type="submit">Update Post</button>
+
+    <a th:href="@{/posts}">Cancel</a>
+
+</form>
+
+</body>
+</html>

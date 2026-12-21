@@ -1,0 +1,105 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+            background: #f1f5f9;
+            color: #333;
+        }
+
+        h1 {
+            color: #1e293b;
+        }
+
+        .welcome {
+            margin-bottom: 25px;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .card h2 {
+            margin-top: 0;
+            color: #2563eb;
+        }
+
+        .card p {
+            color: #64748b;
+        }
+
+        .card a {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 9px 15px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .card a:hover {
+            background: #1d4ed8;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 25px;
+            color: #2563eb;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Admin Dashboard</h1>
+
+<div class="welcome">
+    <h3>
+        Welcome, <span th:text="${admin.name}">Admin</span>!
+    </h3>
+
+    <p>You have administrator access to the Blog Application.</p>
+</div>
+
+<hr>
+
+<div class="dashboard">
+
+
+
+
+
+
+
+    <div class="card">
+        <h2>Manage Tags</h2>
+        <p>Create, view and manage blog tags.</p>
+        <a th:href="@{/admin/tags}">Manage Tags</a>
+    </div>
+
+</div>
+
+<a class="back" th:href="@{/posts}">← Back to Blog Posts</a>
+
+</body>
+</html>

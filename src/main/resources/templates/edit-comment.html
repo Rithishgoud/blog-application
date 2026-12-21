@@ -1,0 +1,70 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Comment</title>
+</head>
+
+<body>
+
+<h1>Edit Comment</h1>
+
+<nav>
+    <a th:href="@{/posts}">Home</a>
+</nav>
+
+<hr>
+
+<form th:action="@{/comments/update/{id}(id=${comment.id})}"
+      th:object="${comment}"
+      method="post">
+
+    <!-- Commenter's name -->
+    <div>
+        <label for="name">Name:</label>
+
+        <input type="text"
+               id="name"
+               th:field="*{name}"
+               required>
+    </div>
+
+    <br>
+
+    <!-- Commenter's email -->
+    <div>
+        <label for="email">Email:</label>
+
+        <input type="email"
+               id="email"
+               th:field="*{email}"
+               required>
+    </div>
+
+    <br>
+
+    <!-- Comment content -->
+    <div>
+        <label for="comment">Comment:</label>
+
+        <textarea id="comment"
+                  th:field="*{comment}"
+                  rows="5"
+                  required></textarea>
+    </div>
+
+    <br>
+
+    <button type="submit">Update Comment</button>
+
+    <a th:href="@{/posts/{id}(id=${comment.post.id})}">
+        Cancel
+    </a>
+
+</form>
+
+</body>
+</html>

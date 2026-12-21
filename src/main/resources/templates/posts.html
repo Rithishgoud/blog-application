@@ -1,0 +1,291 @@
+
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog Application - Posts</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+            background: #f8fafc;
+            color: #333;
+        }
+
+        nav {
+            margin: 20px 0;
+        }
+
+        nav a {
+            margin-right: 12px;
+            text-decoration: none;
+            color: #2563eb;
+        }
+
+        article {
+            background: white;
+            padding: 18px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+        }
+
+        button {
+            padding: 8px 14px;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+        }
+
+        .edit-btn {
+            background: #2563eb;
+            color: white;
+        }
+
+        .delete-btn {
+            background: #dc2626;
+            color: white;
+        }
+
+        .new-post-btn {
+            background: #2563eb;
+            color: white;
+            padding: 10px 16px;
+            border-radius: 5px;
+            text-decoration: none;
+        }
+
+        .actions {
+            margin-top: 15px;
+        }
+
+        .actions form {
+            display: inline;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Blog Application</h1>
+<nav>
+    <a th:href="@{/posts}">Home</a>
+
+    <span sec:authorize="isAnonymous()">
+        <a th:href="@{/login}">Login</a>
+        <a th:href="@{/register}">Register</a>
+    </span>
+
+    <span sec:authorize="isAuthenticated()">
+
+        <a th:href="@{/newpost}" class="new-post-btn">
+            + New Post
+        </a>
+
+      <a th:href="@{/admin}" th:if="${isAdmin}">
+    Manage Dashboard
+</a>
+
+
+        <form th:action="@{/logout}" method="post"
+              style="display:inline;">
+            <button type="submit">Logout</button>
+        </form>
+
+    </span>
+</nav>
+
+<hr>
+
+<p th:if="${message}"
+   th:text="${message}"
+   style="color:green;">
+</p>
+
+<h2>All Blog Posts</h2>
+
+<!-- Search and filter -->
+<form th:action="@{/posts}" method="get">
+
+    <label for="title">Search by title:</label>
+    <input type="text"
+           id="title"
+           name="title"
+           th:value="${title}"
+           placeholder="Enter post title">
+
+    <label for="author">Author:</label>
+    <input type="text"
+           id="author"
+           name="author"
+           th:value="${author}"
+           placeholder="Enter author name or email">
+
+    <label for="size">Posts per page:</label>
+    <select name="size" id="size">
+        <option value="5" th:selected="${pageSize == 5}">5</option>
+        <option value="10" th:selected="${pageSize == 10}">10</option>
+    </select>
+
+    <input type="hidden" name="sortBy" th:value="${sortBy}">
+    <input type="hidden" name="dir" th:value="${dir}">
+
+    <button type="submit">Search</button>
+
+    <a th:href="@{/posts}">Clear Filters</a>
+
+</form>
+
+<hr>
+
+<h3>Sort Posts</h3>
+
+<a th:href="@{/posts(title=${title},author=${author},
+        page=0,size=${pageSize},sortBy='title',dir='asc')}">
+    Title A-Z
+</a>
+
+|
+
+<a th:href="@{/posts(title=${title},author=${author},
+        page=0,size=${pageSize},sortBy='publishedAt',dir='desc')}">
+    Latest Published
+</a>
+
+|
+
+<a th:href="@{/posts(title=${title},author=${author},
+        page=0,size=${pageSize},sortBy='createdAt',dir='desc')}">
+    Recently Created
+</a>
+
+<hr>
+
+<!-- Display posts -->
+<div th:if="${posts != null and !posts.isEmpty()}">
+
+    <article th:each="post : ${posts.content}">
+
+        <h2>
+            <a th:href="@{/posts/{id}(id=${post.id})}"
+               th:text="${post.title}">
+                Post Title
+            </a>
+        </h2>
+
+        <p th:text="${post.excerpt}">Post excerpt</p>
+
+        <p>
+            Author:
+            <span th:text="${post.author.name}">Author Name</span>
+        </p>
+
+        <p>
+            Published:
+            <span th:text="${post.publishedAt}">Publication Date</span>
+        </p>
+
+        <div th:if="${post.tags != null and !post.tags.isEmpty()}">
+            <strong>Tags:</strong>
+
+            <span th:each="tag, status : ${post.tags}">
+                <span th:text="${tag.name}">Tag</span>
+                <span th:if="${!status.last}">, </span>
+            </span>
+        </div>
+
+
+
+
+        <div class="actions"
+             th:if="${isAdmin or (currentUserEmail != null and post.author != null and currentUserEmail == post.author.email)}">
+
+            <a th:href="@{/edit/{id}(id=${post.id})}">
+                <button type="button" class="edit-btn">Edit</button>
+            </a>
+
+            <form th:action="@{/delete/{postId}(postId=${post.id})}"
+                  method="post"
+                  onsubmit="return confirm('Are you sure you want to delete this post?');">
+
+                <button type="submit" class="delete-btn">Delete</button>
+            </form>
+        </div>
+
+
+
+
+        <hr>
+
+    </article>
+
+</div>
+
+<div th:if="${posts == null or posts.isEmpty()}">
+    <p>No blog posts found.</p>
+</div>
+
+<!-- Pagination -->
+<div th:if="${totalPages > 0}">
+
+    <h3>Pagination</h3>
+
+    <p>
+        Page
+        <span th:text="${currentPage + 1}"></span>
+        of
+        <span th:text="${totalPages}"></span>
+    </p>
+
+    <a th:if="${currentPage > 0}"
+       th:href="@{/posts(page=${currentPage - 1},
+                size=${pageSize},
+                title=${title},
+                author=${author},
+                sortBy=${sortBy},
+                dir=${dir})}">
+        Previous
+    </a>
+
+    <span th:each="pageNumber : ${#numbers.sequence(0, totalPages - 1)}">
+
+        <a th:href="@{/posts(page=${pageNumber},
+                    size=${pageSize},
+                    title=${title},
+                    author=${author},
+                    sortBy=${sortBy},
+                    dir=${dir})}"
+           th:text="${pageNumber + 1}"
+           th:style="${pageNumber == currentPage}
+                    ? 'font-weight: bold;'
+                    : ''">
+            1
+        </a>
+
+    </span>
+
+    <a th:if="${currentPage < totalPages - 1}"
+       th:href="@{/posts(page=${currentPage + 1},
+                size=${pageSize},
+                title=${title},
+                author=${author},
+                sortBy=${sortBy},
+                dir=${dir})}">
+        Next
+    </a>
+
+</div>
+
+<hr>
+
+<p>
+    Total Posts:
+    <strong th:text="${totalItems}">0</strong>
+</p>
+
+</body>
+</html>

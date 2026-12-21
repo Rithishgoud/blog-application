@@ -1,0 +1,74 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Tags</title>
+</head>
+
+<body>
+
+<h1>Manage Tags</h1>
+
+<a th:href="@{/admin}">← Back to Dashboard</a>
+
+<hr>
+
+<h3>Add New Tag</h3>
+
+<form th:action="@{/admin/tags/add}" method="post">
+
+    <input type="text"
+           name="name"
+           placeholder="Enter tag name"
+           required>
+
+    <button type="submit">Add Tag</button>
+
+</form>
+
+<hr>
+
+<h3>All Tags</h3>
+
+<table border="1" cellpadding="10" cellspacing="0">
+
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Tag Name</th>
+        <th>Action</th>
+    </tr>
+    </thead>
+
+    <tbody>
+
+    <tr th:each="tag : ${tags}">
+
+        <td th:text="${tag.id}"></td>
+
+        <td th:text="${tag.name}"></td>
+
+        <td>
+            <form th:action="@{/admin/tags/delete/{id}(id=${tag.id})}"
+                  method="post"
+                  onsubmit="return confirm('Delete this tag?')">
+
+                <button type="submit">Delete</button>
+
+            </form>
+        </td>
+
+    </tr>
+
+    </tbody>
+
+</table>
+
+<p th:if="${#lists.isEmpty(tags)}">
+    No tags available.
+</p>
+
+</body>
+</html>
