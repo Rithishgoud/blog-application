@@ -35,31 +35,8 @@ public class AdminController {
         }
 
         model.addAttribute("admin", userDetails.getUser());
-
         return "admin/admin-dashboard";
     }
 
-    // VIEW ALL POSTS
-    @GetMapping("/posts")
-    public String managePosts(
-            @AuthenticationPrincipal CustomUserDetails userDetails,
-            @RequestParam(defaultValue = "0") int page,
-            Model model) {
 
-        if (userDetails == null ||
-                userDetails.getUser().getRole() != Role.ADMIN) {
-            return "redirect:/posts";
-        }
-
-        int size = 10;
-
-        Page<?> posts = postService.getAllPosts(
-                "", "", page, size, "createdAt", "desc");
-
-        model.addAttribute("posts", posts);
-        model.addAttribute("currentPage", page);
-        model.addAttribute("totalPages", posts.getTotalPages());
-
-        return "admin/admin-posts";
-    }
 }
