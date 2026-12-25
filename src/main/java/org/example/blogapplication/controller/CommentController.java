@@ -57,7 +57,6 @@ public class CommentController {
         return "edit-comment";
     }
 
-    // UPDATE COMMENT
     @PostMapping("/update/{id}")
     public String updateComment(
             @PathVariable Long id,
@@ -68,12 +67,11 @@ public class CommentController {
 
 
 
-        Comment updatedComment = new Comment();
-        updatedComment.setComment(content);
+        Long postId = comment.getPost().getId();
 
-        commentService.updatecomment(id, updatedComment);
+        commentService.updatecomment(id, content);
 
-        return "redirect:/posts/" + comment.getPost().getId();
+        return "redirect:/posts/" + postId;
     }
 
     // DELETE COMMENT

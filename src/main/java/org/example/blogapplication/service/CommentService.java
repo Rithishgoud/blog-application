@@ -143,14 +143,13 @@ public class CommentService {
     // UPDATE COMMENT
     @Transactional
     public Comment updatecomment(Long commentId,
-                                 Comment Updatedcomment) {
+                                 String Updatedcomment) {
 
         Comment existingcomment = commentRepository.findById(commentId)
                 .orElseThrow(() ->
                         new RuntimeException("Comment is unavailable"));
 
-        existingcomment.setName(Updatedcomment.getName());
-        existingcomment.setComment(Updatedcomment.getComment());
+        existingcomment.setComment(Updatedcomment);
 
         return existingcomment;
     }
