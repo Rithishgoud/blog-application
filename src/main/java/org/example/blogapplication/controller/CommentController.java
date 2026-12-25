@@ -72,13 +72,17 @@
 
 package org.example.blogapplication.controller;
 
+import org.example.blogapplication.Security.CustomUserDetails;
 import org.example.blogapplication.entity.Comment;
+import org.example.blogapplication.entity.User;
 import org.example.blogapplication.service.CommentService;
-
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.nio.file.AccessDeniedException;
 
 @Controller
 @RequestMapping("/comments")
@@ -94,15 +98,21 @@ public class CommentController {
     @PostMapping("/create/{postId}")
     public String createComment(
             @PathVariable Long postId,
-            @ModelAttribute("comment") Comment comment,
-            RedirectAttributes redirectAttributes) {
+            @ModelAttribute("commentForm") Comment comment,
+            @AuthenticationPrincipal CustomUserDetails userDetails) throws AccessDeniedException{
+
+        if (userDetails == null) {
+            throw new AccessDeniedException("Login required");
+        }
+
+        User user = userDetails.getUser();
+
+        comment.setId(null);
+        comment.setUser(user);
+        comment.setName(user.getName());
+        comment.setEmail(user.getEmail());
 
         commentService.createcomment(postId, comment);
-
-        redirectAttributes.addFlashAttribute(
-                "message",
-                "Comment added successfully!"
-        );
 
         return "redirect:/posts/" + postId;
     }

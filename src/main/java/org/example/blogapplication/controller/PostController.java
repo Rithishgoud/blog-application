@@ -257,7 +257,7 @@ public class PostController {
                 "comments",
                 commentService.getallcommentsbypostId(id)
         );
-        model.addAttribute("comment", new Comment());
+        model.addAttribute("commentForm", new Comment());
 
         return "viewpost";
     }

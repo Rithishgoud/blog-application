@@ -1,34 +1,50 @@
-
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
     <title th:text="${post.title}">View Blog Post</title>
 </head>
 
 <body>
 
+<!-- Navigation -->
 <nav>
     <a th:href="@{/posts}">Back to Posts</a>
 </nav>
 
 <hr>
 
-<!-- Blog post details -->
+<!-- Success Message -->
+<div th:if="${message != null}">
+    <p style="color: green;" th:text="${message}"></p>
+</div>
+
+<!-- Blog Post Details -->
 <article>
 
     <h1 th:text="${post.title}">Post Title</h1>
 
     <p>
         <strong>Author:</strong>
-        <span th:text="${post.author.name}">Author Name</span>
+
+        <span th:text="${post.author != null
+                       ? post.author.name : 'Unknown'}">
+            Author Name
+        </span>
     </p>
 
     <p>
         <strong>Published on:</strong>
-        <span th:text="${post.publishedAt}">Publication Date</span>
+
+        <span th:text="${post.publishedAt}">
+            Publication Date
+        </span>
     </p>
 
     <p th:text="${post.excerpt}">
@@ -37,6 +53,7 @@
 
     <hr>
 
+    <!-- Post Content -->
     <div>
         <p th:text="${post.content}">
             Blog post content
@@ -45,15 +62,18 @@
 
     <hr>
 
-    <!-- Display tags -->
+    <!-- Display Tags -->
     <div th:if="${post.tags != null and !post.tags.isEmpty()}">
 
         <strong>Tags:</strong>
 
         <span th:each="tag, status : ${post.tags}">
-                <span th:text="${tag.name}">Tag</span>
-                <span th:if="${!status.last}">, </span>
-            </span>
+
+            <span th:text="${tag.name}">Tag</span>
+
+            <span th:if="${!status.last}">, </span>
+
+        </span>
 
     </div>
 
@@ -61,7 +81,7 @@
 
 <hr>
 
-<!-- Comments section -->
+<!-- Comments Section -->
 <section>
 
     <h2>Comments</h2>
@@ -70,17 +90,51 @@
 
         <div th:each="comment : ${comments}">
 
-            <h3 th:text="${comment.name}">Commenter Name</h3>
+            <!-- Comment Author -->
+            <h3 th:text="${comment.name}">
+                Commenter Name
+            </h3>
 
+            <!-- Comment Content -->
             <p th:text="${comment.comment}">
-                Comment content
+                Comment Content
             </p>
 
-            <small>
-                    <span th:text="${comment.createdAt}">
-                        Comment Date
-                    </span>
+            <!-- Comment Date -->
+            <small th:text="${comment.createdAt}">
+                Comment Date
             </small>
+
+            <br><br>
+
+            <!-- Only Authenticated Users -->
+            <div sec:authorize="isAuthenticated()">
+
+                <!-- Only ADMIN or Comment Owner -->
+                <div th:if="${#authorization.expression('hasRole(''ADMIN'')')
+                            or (comment.user != null
+                            and comment.user.id == #authentication.principal.user.id)}">
+
+                    <!-- Edit Comment -->
+                    <a th:href="@{/comments/edit/{id}(id=${comment.id})}">
+                        Edit Comment
+                    </a>
+
+                    <!-- Delete Comment -->
+                    <form th:action="@{/comments/delete/{id}(id=${comment.id})}"
+                          method="post"
+                          style="display: inline;"
+                          onsubmit="return confirm('Delete this comment?');">
+
+                        <button type="submit">
+                            Delete Comment
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
 
             <hr>
 
@@ -88,6 +142,7 @@
 
     </div>
 
+    <!-- No Comments Message -->
     <p th:if="${comments == null or comments.isEmpty()}">
         No comments yet. Be the first to comment!
     </p>
@@ -96,54 +151,47 @@
 
 <hr>
 
-<!-- Add a comment -->
-<section>
+<!-- Add Comment Section -->
+<section sec:authorize="isAuthenticated()">
 
     <h2>Leave a Comment</h2>
 
     <form th:action="@{/comments/create/{postId}(postId=${post.id})}"
-          th:object="${comment}"
+          th:object="${commentForm}"
           method="post">
 
         <div>
-            <label for="name">Your Name:</label>
 
-            <input type="text"
-                   id="name"
-                   th:field="*{name}"
-                   placeholder="Enter your name"
-                   required>
-        </div>
-
-        <br>
-
-        <div>
-            <label for="email">Your Email:</label>
-
-            <input type="email"
-                   id="email"
-                   th:field="*{email}"
-                   placeholder="Enter your email"
-                   required>
-        </div>
-
-        <br>
-
-        <div>
             <label for="comment">Your Comment:</label>
+
+            <br><br>
 
             <textarea id="comment"
                       th:field="*{comment}"
                       rows="5"
+                      cols="50"
                       placeholder="Write your comment..."
                       required></textarea>
+
         </div>
 
         <br>
 
-        <button type="submit">Submit Comment</button>
+        <button type="submit">
+            Submit Comment
+        </button>
 
     </form>
+
+</section>
+
+<!-- Login Message for Unauthenticated Users -->
+<section sec:authorize="isAnonymous()">
+
+    <p>
+        Please <a th:href="@{/login}">Login</a>
+        to add a comment.
+    </p>
 
 </section>
 
@@ -152,4 +200,5 @@
 <a th:href="@{/posts}">Back to All Posts</a>
 
 </body>
+
 </html>

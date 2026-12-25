@@ -28,6 +28,10 @@ public class Comment {
     @Column(columnDefinition = "TEXT", nullable = false)
     private String comment;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    private User user;
+
     // Many comments belong to one post
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "post_id", nullable = false)
