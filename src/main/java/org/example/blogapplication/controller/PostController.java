@@ -200,6 +200,10 @@ public class PostController {
         this.commentService = commentService;
     }
 
+    @GetMapping("/")
+    public String home() {
+        return "redirect:/posts";
+    }
     // DISPLAY ALL POSTS WITH PAGINATION, FILTERING AND SORTING
     @GetMapping("/posts")
     public String getAllPosts(
