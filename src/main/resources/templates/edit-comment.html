@@ -1,11 +1,15 @@
-
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
     <title>Edit Comment</title>
+
 </head>
 
 <body>
@@ -18,53 +22,63 @@
 
 <hr>
 
-<form th:action="@{/comments/update/{id}(id=${comment.id})}"
-      th:object="${comment}"
+<form th:action="@{/comments/update/{id}(id=${commentForm.id})}"
+      th:object="${commentForm}"
       method="post">
 
-    <!-- Commenter's name -->
+    <!-- Commenter's Name -->
     <div>
-        <label for="name">Name:</label>
 
-        <input type="text"
-               id="name"
-               th:field="*{name}"
-               required>
+        <label>Name:</label>
+
+        <span th:text="${commentForm.name}">
+            Commenter Name
+        </span>
+
     </div>
 
     <br>
 
-    <!-- Commenter's email -->
+    <!-- Commenter's Email -->
     <div>
-        <label for="email">Email:</label>
 
-        <input type="email"
-               id="email"
-               th:field="*{email}"
-               required>
+        <label>Email:</label>
+
+        <span th:text="${commentForm.email}">
+            Commenter Email
+        </span>
+
     </div>
 
     <br>
 
-    <!-- Comment content -->
+    <!-- Comment Content -->
     <div>
+
         <label for="comment">Comment:</label>
+
+        <br><br>
 
         <textarea id="comment"
                   th:field="*{comment}"
                   rows="5"
+                  cols="50"
                   required></textarea>
+
     </div>
 
     <br>
 
-    <button type="submit">Update Comment</button>
+    <button type="submit">
+        Update Comment
+    </button>
 
-    <a th:href="@{/posts/{id}(id=${comment.post.id})}">
+    <a th:href="@{/posts/{id}(id=${commentForm.post.id})}">
         Cancel
     </a>
 
 </form>
 
 </body>
+
 </html>

@@ -112,9 +112,12 @@
 
                 <!-- Only ADMIN or Comment Owner -->
                 <div th:if="${#authorization.expression('hasRole(''ADMIN'')')
-                            or (comment.user != null
-                            and comment.user.id == #authentication.principal.user.id)}">
 
+                or (comment.user != null
+                and comment.user.id == #authentication.principal.user.id)
+
+                or (post.author != null
+                and post.author.id == #authentication.principal.user.id)}">
                     <!-- Edit Comment -->
                     <a th:href="@{/comments/edit/{id}(id=${comment.id})}">
                         Edit Comment
@@ -123,8 +126,7 @@
                     <!-- Delete Comment -->
                     <form th:action="@{/comments/delete/{id}(id=${comment.id})}"
                           method="post"
-                          style="display: inline;"
-                          onsubmit="return confirm('Delete this comment?');">
+                          >
 
                         <button type="submit">
                             Delete Comment
