@@ -91,8 +91,8 @@ public class PostService {
                         new RuntimeException("Post not found"));
     }
 
-    // GET POST FOR EDITING
-    @Transactional(readOnly = true)
+
+//    @Transactional(readOnly = true)
     public Post getPostForEditing(Long postId, User currentUser) {
 
         if (currentUser == null) {
@@ -151,7 +151,7 @@ public class PostService {
     }
 
     // DELETE POST
-    @Transactional
+
     public void deletePost(Long postId, User currentUser) {
 
         Post post = getPostForEditing(postId, currentUser);
