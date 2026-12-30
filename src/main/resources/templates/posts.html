@@ -182,7 +182,7 @@
 
         <p>
             Author:
-            <span th:text="${post.author.name}">Author Name</span>
+            <span th:text="${post.author != null ? post.author.name : 'Deleted user'}">Author Name</span>
         </p>
 
         <p>

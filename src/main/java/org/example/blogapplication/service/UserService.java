@@ -43,6 +43,13 @@ public class UserService {
         return userRepository.findById(id);
     }
 
+    @Transactional
+    public void deleteUser(Long id) {
+        userRepository.unlinkPosts(id);
+        userRepository.unlinkComments(id);
+        userRepository.deleteById(id);
+    }
+
     public List<User> getAllUsers() {
         return userRepository.findAll();
     }

@@ -120,7 +120,7 @@
             <option th:each="user : ${users}"
                     th:value="${user.id}"
                     th:text="${user.name}"
-                    th:selected="${post.author.id == user.id}">
+                    th:selected="${post.author != null and post.author.id == user.id}">
                 Author Name
             </option>
 

@@ -52,10 +52,8 @@ public class SecurityConfig {
                                 "/login",
                                 "/register",
                                 "/posts",
-                                "/posts/*",
-                                "/css/**",
-                                "/js/**",
-                                "/images/**"
+                                "/posts/*"
+
                         ).permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
 
