@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Users | Admin Dashboard</title>
+    <style>
+        body {
+            margin: clamp(16px, 4vw, 30px);
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+        main { max-width: 1100px; margin: auto; }
+        a { color: #1d4ed8; }
+        .directory {
+            overflow-x: auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th, td { padding: 16px; }
+        th { background: #e2e8f0; }
+        td { border-top: 1px solid #e2e8f0; }
+        time { white-space: nowrap; }
+        button {
+            background: #b91c1c;
+            color: white;
+            border: 0;
+            border-radius: 6px;
+            padding: 8px 12px;
+            cursor: pointer;
+        }
+        button:hover { background: #991b1b; }
+    </style>
+</head>
+<body>
+<main>
+    <a th:href="@{/admin}">← Back to Dashboard</a>
+    <h1>Users</h1>
+    <div class="directory">
+        <table aria-label="Registered users">
+            <thead>
+            <tr>
+                <th scope="col">ID</th>
+                <th scope="col">Name</th>
+                <th scope="col">Email</th>
+                <th scope="col">Role</th>
+                <th scope="col">Joined</th>
+                <th scope="col">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="user : ${users}">
+                <td th:text="${user.id}"></td>
+                <td th:text="${user.name}"></td>
+                <td th:text="${user.email}"></td>
+                <td th:text="${user.role}"></td>
+                <td>
+                    <time th:if="${user.createdAt != null}" th:datetime="${user.createdAt}"
+                          th:text="${#temporals.format(user.createdAt, 'dd MMM yyyy')}"></time>
+                    <span th:if="${user.createdAt == null}">—</span>
+                </td>
+                <td>
+                    <form th:if="${user.id != #authentication.principal.user.id}"
+                          th:action="@{/admin/users/{id}/delete(id=${user.id})}" method="post"
+                          th:attr="data-email=${user.email}"
+                          onsubmit="return confirm('Permanently delete ' + this.dataset.email + '? Posts and comments will remain.')">
+                        <button type="submit">Delete user</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(users)}">
+                <td colspan="6">No registered users.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

@@ -65,7 +65,7 @@
             margin-top: 25px;
             color: #2563eb;
             text-decoration: none;
-
+        }
     </style>
 </head>
 
@@ -75,7 +75,7 @@
 
 <div class="welcome">
     <h3>
-        Welcome, <span th:text="${admin.name}">Admin</span>!
+        Welcome to, <span th:text="${admin.name}">Admin</span>!
     </h3>
 
     <p>You have administrator access to the Blog Application.</p>
@@ -84,12 +84,11 @@
 <hr>
 
 <div class="dashboard">
-
-
-
-
-
-
+    <div class="card">
+        <h2>Users</h2>
+        <p>View registered users and their roles.</p>
+        <a th:href="@{/admin/users}">View Users</a>
+    </div>
 
     <div class="card">
         <h2>Manage Tags</h2>
